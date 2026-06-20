@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#12121a">
+<title>Thrive</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Thrive%22%2C%22short_name%22%3A%22Thrive%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2312121a%22%2C%22theme_color%22%3A%22%2312121a%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520viewBox%253D%25220%25200%2520100%2520100%2522%253E%253Crect%2520width%253D%2522100%2522%2520height%253D%2522100%2522%2520fill%253D%2522%25237c6bff%2522%252F%253E%253Ctext%2520x%253D%252250%2522%2520y%253D%252268%2522%2520font-size%253D%252260%2522%2520text-anchor%253D%2522middle%2522%253E%25F0%259F%258C%25B1%253C%252Ftext%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+<style>
+:root{--bg:#12121a;--card:rgba(255,255,255,.06);--seed:#7c6bff;--cyan:#22d3ee;--txt:#fff;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,Segoe UI,Roboto,sans-serif;}
+body{background:var(--bg);color:var(--txt);padding-bottom:80px;}
+.page{display:none;padding:20px;}
+.page.active{display:block;animation:fade .3s;}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+h1{font-size:26px;margin-bottom:4px;}
+.sub{color:rgba(255,255,255,.55);margin-bottom:20px;}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:16px;}
+.card h3{font-size:16px;margin-bottom:12px;}
+.ring-wrap{display:flex;justify-content:center;margin:10px 0 24px;}
+.ring{position:relative;width:180px;height:180px;}
+.ring svg{transform:rotate(-90deg);}
+.ring .label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring .pct{font-size:34px;font-weight:700;}
+.moods{display:flex;justify-content:space-around;font-size:30px;}
+.moods span{transition:transform .2s;cursor:pointer;}
+.moods span.sel{transform:scale(1.5);}
+.row{display:flex;align-items:center;gap:10px;}
+.bar{flex:1;height:14px;border-radius:10px;background:rgba(255,255,255,.12);overflow:hidden;}
+.bar>i{display:block;height:100%;background:var(--cyan);transition:width .4s;}
+.btn{background:var(--seed);color:#fff;border:none;border-radius:14px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer;}
+.btn.ghost{background:rgba(255,255,255,.1);}
+.btn.sm{padding:8px 12px;border-radius:50%;font-size:18px;width:40px;height:40px;}
+.habit{display:flex;align-items:center;gap:12px;padding:8px 0;}
+.habit input{width:22px;height:22px;accent-color:var(--seed);}
+.habit .streak{margin-left:auto;font-size:13px;color:#ffb347;}
+.done{text-decoration:line-through;opacity:.5;}
+.timer{font-size:54px;font-weight:700;text-align:center;}
+.chips{display:flex;gap:8px;justify-content:center;margin:16px 0;}
+.chip{padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.1);border:none;color:#fff;cursor:pointer;}
+.chip.sel{background:var(--seed);}
+.center{text-align:center;}
+.list-item{background:rgba(255,255,255,.04);border-radius:12px;padding:12px;margin-bottom:8px;}
+.list-item small{color:rgba(255,255,255,.5);}
+input,select,textarea{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;padding:10px;width:100%;margin-bottom:8px;font-size:14px;}
+.chart{display:flex;align-items:flex-end;gap:4px;height:120px;}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;}
+.chart .col i{width:100%;border-radius:6px;display:block;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#1a1a26;display:flex;justify-content:space-around;padding:10px 0 14px;border-top:1px solid rgba(255,255,255,.06);}
+.nav button{background:none;border:none;color:rgba(255,255,255,.5);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;}
+.nav button.active{color:var(--seed);}
+.nav .ic{font-size:22px;}
+.pgrid{display:flex;gap:10px;flex-wrap:wrap;}
+.conf{position:fixed;width:10px;height:10px;top:-20px;z-index:99;pointer-events:none;}
+@keyframes drop{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.tip{font-size:12px;color:rgba(255,255,255,.45);margin-top:8px;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<!-- TODAY -->
+<div class="page active" id="today">
+  <h1 id="greet">Hello</h1>
+  <div class="sub">Let's make today count 🌱</div>
+  <div class="ring-wrap"><div class="ring">
+    <svg width="180" height="180">
+      <circle cx="90" cy="90" r="78" stroke="rgba(255,255,255,.12)" stroke-width="14" fill="none"/>
+      <circle id="ringFill" cx="90" cy="90" r="78" stroke="var(--seed)" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="490" stroke-dashoffset="490"/>
+    </svg>
+    <div class="label"><div class="pct" id="pct">0%</div><div>of today</div></div>
+  </div></div>
+
+  <div class="card"><h3>How do you feel?</h3>
+    <div class="moods" id="moods"></div></div>
+
+  <div class="card"><h3 id="waterLbl">Water 💧 0 / 8</h3>
+    <div class="row">
+      <div class="bar"><i id="waterBar" style="width:0%"></i></div>
+      <button class="btn sm ghost" onclick="water(-1)">−</button>
+      <button class="btn sm" onclick="water(1)">+</button>
+    </div></div>
+
+  <div class="card"><h3>Habits 🔥</h3>
+    <div id="habits"></div>
+    <button class="btn ghost" onclick="editHabits()">✏️ Edit habits</button></div>
+</div>
+
+<!-- LOG -->
+<div class="page" id="log">
+  <h1>Log</h1><div class="sub">Track your effort</div>
+  <div class="card"><h3>💪 Add Workout</h3>
+    <input id="wName" placeholder="e.g. Push day, Run">
+    <select id="wType"><option>Strength</option><option>Cardio</option><option>Yoga</option><option>Walk</option></select>
+    <input id="wMin" type="number" placeholder="Minutes">
+    <button class="btn" onclick="addWorkout()">Add workout</button>
+  </div>
+  <div class="card"><h3>📚 Add Study</h3>
+    <input id="sTopic" placeholder="Topic e.g. Bio Ch.3">
+    <input id="sSubj" placeholder="Subject">
+    <input id="sHrs" type="number" step="0.5" placeholder="Hours">
+    <button class="btn" onclick="addStudy()">Add study</button>
+  </div>
+  <div class="card"><h3>Recent</h3><div id="recent"></div></div>
+</div>
+
+<!-- FOCUS -->
+<div class="page" id="focus">
+  <h1>Focus</h1><div class="sub" id="fSub">0 sessions today 🔥</div>
+  <div class="ring-wrap"><div class="ring" style="width:220px;height:220px">
+    <svg width="220" height="220">
+      <circle cx="110" cy="110" r="96" stroke="rgba(255,255,255,.1)" stroke-width="16" fill="none"/>
+      <circle id="fRing" cx="110" cy="110" r="96" stroke="var(--seed)" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="0"/>
+    </svg>
+    <div class="label"><div class="timer" id="clock">25:00</div></div>
+  </div></div>
+  <div class="chips" id="fChips"></div>
+  <div class="center">
+    <button class="btn" id="fBtn" onclick="toggleTimer()">Start</button>
+    <button class="btn ghost" onclick="resetTimer()">Reset</button>
+  </div>
+</div>
+
+<!-- GOALS -->
+<div class="page" id="goals">
+  <h1>Goals 🎯</h1><div class="sub">Your big picture</div>
+  <div class="card"><h3>New goal</h3>
+    <input id="gName" placeholder="e.g. Run 5K">
+    <button class="btn" onclick="addGoal()">Add goal</button></div>
+  <div id="goalList"></div>
+</div>
+
+<!-- INSIGHTS + BACKUP -->
+<div class="page" id="insights">
+  <h1>Your Week 📊</h1><div class="sub">Last 7 days</div>
+  <div class="card"><h3>Mood</h3><div class="chart" id="moodChart"></div></div>
+  <div class="card"><h3>Water (glasses)</h3><div class="chart" id="waterChart"></div></div>
+  <div class="card"><h3>Focus sessions</h3><div class="chart" id="focusChart"></div></div>
+
+  <div class="card"><h3>💾 Backup & Restore</h3>
+    <button class="btn" onclick="backup()">⬇️ Download backup</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost" onclick="document.getElementById('restoreFile').click()">⬆️ Restore from file</button>
+    <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restore(event)">
+    <div style="height:8px"></div>
+    <button class="btn ghost" onclick="copyBackup()">📋 Copy backup as text</button>
+    <p class="tip">💡 Tip: Download a backup weekly and save it to Google Drive. If you ever clear your browser or switch phones, use "Restore" to get everything back.</p>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="active" onclick="go('today',this)"><span class="ic">☀️</span>Today</button>
+  <button onclick="go('log',this)"><span class="ic">📝</span>Log</button>
+  <button onclick="go('focus',this)"><span class="ic">⏱️</span>Focus</button>
+  <button onclick="go('goals',this)"><span class="ic">🎯</span>Goals</button>
+  <button onclick="go('insights',this)"><span class="ic">📊</span>More</button>
+</div>
+
+<script>
+const KEY='thrive';
+let DB=JSON.parse(localStorage.getItem(KEY)||'{}');
+DB.days=DB.days||{}; DB.habits=DB.habits||['Drink water','Read','Exercise','Sleep early'];
+DB.goals=DB.goals||[]; DB.logs=DB.logs||[];
+function save(){localStorage.setItem(KEY,JSON.stringify(DB));}
+function today(){return new Date().toISOString().slice(0,10);}
+function day(d){d=d||today();DB.days[d]=DB.days[d]||{water:0,mood:null,habits:{},focus:0};return DB.days[d];}
+function last7(){return [...Array(7)].map((_,i)=>{let dt=new Date();dt.setDate(dt.getDate()-(6-i));return dt.toISOString().slice(0,10);});}
+
+function go(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+if(id==='insights')renderInsights(); if(id==='log')renderRecent(); if(id==='goals')renderGoals();}
+
+const MOODS=['😣','😕','😐','🙂','😄'];
+function renderToday(){
+  const h=new Date().getHours();
+  document.getElementById('greet').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const d=day();
+  document.getElementById('moods').innerHTML=MOODS.map(m=>`<span class="${d.mood===m?'sel':''}" onclick="setMood('${m}')">${m}</span>`).join('');
+  document.getElementById('waterLbl').textContent=`Water 💧 ${d.water} / 8`;
+  document.getElementById('waterBar').style.width=Math.min(100,d.water/8*100)+'%';
+  document.getElementById('habits').innerHTML=DB.habits.map(hb=>{
+    const done=d.habits[hb];const st=streak(hb);
+    return `<label class="habit"><input type="checkbox" ${done?'checked':''} onchange="toggleHabit('${hb.replace(/'/g,"")}')"><span class="${done?'done':''}">${hb}</span><span class="streak">${st>0?'🔥'+st:''}</span></label>`;
+  }).join('');
+  updateRing();
+}
+function setMood(m){day().mood=m;save();renderToday();}
+function water(n){let d=day();d.water=Math.max(0,d.water+n);save();renderToday();}
+function toggleHabit(hb){let d=day();d.habits[hb]=!d.habits[hb];save();renderToday();}
+function streak(hb){let s=0;let dt=new Date();
+  for(;;){let k=dt.toISOString().slice(0,10);if(DB.days[k]&&DB.days[k].habits[hb]){s++;dt.setDate(dt.getDate()-1);}else break;}
+  return s;}
+function completion(){const d=day();let total=DB.habits.length+2,done=0;
+  done+=Object.values(d.habits).filter(Boolean).length;
+  if(d.water>=8)done++; if(d.mood)done++; return total?done/total:0;}
+function updateRing(){const c=completion();
+  document.getElementById('ringFill').style.strokeDashoffset=490-(490*c);
+  document.getElementById('pct').textContent=Math.round(c*100)+'%';
+  if(c>=1&&!day()._celebrated){day()._celebrated=true;save();confetti();}}
+function editHabits(){const v=prompt('Edit habits (comma separated):',DB.habits.join(', '));
+  if(v!==null){DB.habits=v.split(',').map(s=>s.trim()).filter(Boolean);save();renderToday();}}
+
+function addWorkout(){const n=wName.value||'Workout';DB.logs.unshift({t:'💪',name:n,sub:wType.value+' • '+(wMin.value||0)+' min',date:today()});wName.value=wMin.value='';save();renderRecent();}
+function addStudy(){const n=sTopic.value||'Study';DB.logs.unshift({t:'📚',name:n,sub:(sSubj.value||'')+' • '+(sHrs.value||0)+' hrs',date:today()});sTopic.value=sSubj.value=sHrs.value='';save();renderRecent();}
+function renderRecent(){document.getElementById('recent').innerHTML=DB.logs.slice(0,15).map(l=>`<div class="list-item">${l.t} <b>${l.name}</b><br><small>${l.sub} • ${l.date}</small></div>`).join('')||'<small>Nothing yet.</small>';}
+
+let total=1500,left=1500,timer=null,running=false;
+function renderChips(){document.getElementById('fChips').innerHTML=[15,25,50].map(m=>`<button class="chip ${total===m*60?'sel':''}" onclick="setMin(${m})">${m}m</button>`).join('');}
+function setMin(m){if(running)toggleTimer();total=m*60;left=m*60;renderChips();drawClock();}
+function drawClock(){const m=String(Math.floor(left/60)).padStart(2,'0'),s=String(left%60).padStart(2,'0');
+  document.getElementById('clock').textContent=m+':'+s;
+  document.getElementById('fRing').style.strokeDashoffset=603-(603*(left/total));
+  document.getElementById('fSub').textContent=day().focus+' sessions today 🔥';}
+function toggleTimer(){if(running){clearInterval(timer);running=false;fBtn.textContent='Start';}
+  else{running=true;fBtn.textContent='Pause';timer=setInterval(()=>{if(left>0){left--;drawClock();}else finishTimer();},1000);}}
+function finishTimer(){clearInterval(timer);running=false;fBtn.textContent='Start';day().focus++;save();left=total;drawClock();confetti();alert('🎉 Session complete! Nice focus.');}
+function resetTimer(){clearInterval(timer);running=false;fBtn.textContent='Start';left=total;drawClock();}
+
+function addGoal(){if(!gName.value)return;DB.goals.push({name:gName.value,p:0});gName.value='';save();renderGoals();}
+function setGoal(i,v){DB.goals[i].p=Math.max(0,Math.min(100,v));save();renderGoals();}
+function delGoal(i){DB.goals.splice(i,1);save();renderGoals();}
+function renderGoals(){document.getElementById('goalList').innerHTML=DB.goals.map((g,i)=>`
+  <div class="card"><div class="row"><b style="flex:1">${g.name}</b><span>${g.p}%</span></div>
+  <div class="bar" style="margin:10px 0"><i style="width:${g.p}%;background:var(--seed)"></i></div>
+  <div class="row"><button class="btn sm ghost" onclick="setGoal(${i},${g.p-10})">−</button>
+  <button class="btn sm" onclick="setGoal(${i},${g.p+10})">+</button>
+  <button class="btn ghost" style="margin-left:auto" onclick="delGoal(${i})">🗑️</button></div></div>`).join('')||'<small>No goals yet.</small>';}
+
+function bars(id,vals,color,labels){const max=Math.max(1,...vals);
+  document.getElementById(id).innerHTML=vals.map((v,i)=>`<div class="col"><span>${labels?labels[i]:v}</span><i style="height:${v/max*90}px;background:${color}"></i><span>${last7()[i].slice(8)}</span></div>`).join('');}
+function renderInsights(){
+  const ds=last7().map(d=>DB.days[d]||{});
+  const moodMap={'😣':1,'😕':2,'😐':3,'🙂':4,'😄':5};
+  bars('moodChart',ds.map(d=>moodMap[d.mood]||0),'#34d399',ds.map(d=>d.mood||''));
+  bars('waterChart',ds.map(d=>d.water||0),'#22d3ee');
+  bars('focusChart',ds.map(d=>d.focus||0),'#7c6bff');}
+
+// ---------- BACKUP & RESTORE ----------
+function backup(){
+  const data=JSON.stringify(DB,null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='thrive-backup-'+today()+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  alert('✅ Backup downloaded! Save it to Google Drive to keep it safe.');
+}
+function restore(e){
+  const file=e.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(!confirm('This will replace all current data with your backup. Continue?'))return;
+      DB=data; DB.days=DB.days||{}; DB.habits=DB.habits||[]; DB.goals=DB.goals||[]; DB.logs=DB.logs||[];
+      save(); renderToday(); renderChips(); drawClock();
+      alert('✅ Data restored successfully!');
+    }catch(err){alert('❌ Invalid backup file.');}
+  };
+  reader.readAsText(file);
+}
+function copyBackup(){
+  const data=JSON.stringify(DB);
+  navigator.clipboard.writeText(data).then(()=>{
+    alert('✅ Backup copied! Paste it somewhere safe (Notes, email to yourself, etc.)');
+  }).catch(()=>{
+    prompt('Copy this backup text and save it somewhere safe:',data);
+  });
+}
+
+renderToday();renderChips();drawClock();
+</script>
+</body>
+  </html>
